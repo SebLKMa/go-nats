@@ -1,7 +1,7 @@
 # go-nats
-Simple codes for NATS
+Hello world for NATS.  
 
-## Local test
+## Basic tests
 
 ### Run NATS from docker
 ```sh
@@ -41,10 +41,11 @@ authorization {
   users: [
     { user: order-svc, password: s3cr3t }
     { user: analytics-reader, password: an4lytics }
-    { nkey: UC2HZ3ROBRCH6QZ6PVXHA22SOR23MP3N5SGXPJ5IV4HVSM7DZXIY3C22 }
+    { nkey: Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx }
   ]
 }
 ```
+**nkey** to be added after `nats auth nkey show ...`  
 
 ```sh
 docker run -d \
