@@ -9,7 +9,7 @@ docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:latest
 ```
 
 ```sh
-docker run -d --name nats -p 4222:4222 nats:alpine
+docker run -d --name nats-alpine -p 4222:4222 nats:alpine
 docker exec -it nats /bin/sh
 ```
 
