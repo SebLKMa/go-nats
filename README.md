@@ -45,11 +45,11 @@ authorization {
   ]
 }
 ```
-**nkey** to be added after `nats auth nkey show ...`  
+**nkey** to be added after `nats auth nkey show ...` , see **Nkey** section below.  
 
 ```sh
 docker run -d \
-  --name nats \
+  --name nats-alpine \
   -p 4222:4222 \
   -p 8222:8222 \
   -v $(pwd)/nats.conf:/etc/nats/nats.conf \
@@ -86,6 +86,13 @@ authorization { users: [ { nkey: Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx } ] 
 Connect with the seed file. The client signs the server's nonce with
 the seed, so the secret never crosses the wire. A seed the server
 doesn't know fails with: nats: error: nats: Authorization Violation
+
+Subscribes:  
+```sh
+nats sub orders.created --nkey user.nk
+```
+
+Publishes:  
 ```sh
 nats pub orders.created \
   --nkey user.nk \
