@@ -139,6 +139,32 @@ INFO {"server_id":"ND3JCLWB6NSGSSKHWQCKI5E3TWXWP3CCP43KJ4TCZ75ULK7CQ4ZY3FMC","se
 -ERR 'Authentication Timeout'
 ```
 
+### Server info
+
+Client can check its account info: 
+```sh
+ubuntu@ubuntu-ideapad:~/go/github.com/seblkma/go-nats$ nats account info --nkey user.nk
+Account Information
+
+                      User: UC2HZ3ROBRCH6QZ6PVXHA22SOR23MP3N5SGXPJ5IV4HVSM7DZXIY3C22
+                   Account: $G ($G)
+            System Account: false
+                   Expires: never
+                 Client ID: 13
+                 Client IP: 172.17.0.1 (127.0.0.1:49172)
+                       RTT: 1ms
+         Headers Supported: true
+           Maximum Payload: 1.0 MiB
+         Connected Cluster: my_cluster
+             Connected URL: nats://127.0.0.1:4222
+         Connected Address: 127.0.0.1:4222
+       Connected Server ID: NB4JOEMNKGHCUOB6JC7UYPT4TR55BQ4Q7SPGUW4JEM2RP4SOGAXZC2NG
+  Connected Server Version: 2.15.4
+            TLS Connection: no
+
+    JetStream is not supported in this account
+```
+
 ### roundtrip ping test
 
 If server needs authorization, the ping test will fail:
