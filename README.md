@@ -101,3 +101,59 @@ nats pub orders.created \
 # 18:02:29 Published 91 bytes to "orders.created"
 ```
 
+## System misc
+
+### show open ports
+```sh
+[sudo] ss -tulnp
+```
+
+```sh
+ubuntu@ubuntu-ideapad:~/go/github.com/seblkma/go-nats$ ss -tulnp
+Netid   State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port   Process                             
+udp     UNCONN    0         0            127.0.0.53%lo:53               0.0.0.0:*                                          
+udp     UNCONN    0         0                  0.0.0.0:5353             0.0.0.0:*                                          
+udp     UNCONN    0         0                  0.0.0.0:47969            0.0.0.0:*                                          
+udp     UNCONN    0         0                     [::]:5353                [::]:*                                          
+udp     UNCONN    0         0                     [::]:42586               [::]:*                                          
+tcp     LISTEN    0         511              127.0.0.1:42321            0.0.0.0:*       users:(("code",pid=7665,fd=43))    
+tcp     LISTEN    0         511              127.0.0.1:42469            0.0.0.0:*       users:(("code",pid=11728,fd=50))   
+tcp     LISTEN    0         128              127.0.0.1:631              0.0.0.0:*                                          
+tcp     LISTEN    0         4096         127.0.0.53%lo:53               0.0.0.0:*                                          
+tcp     LISTEN    0         4096               0.0.0.0:8222             0.0.0.0:*                                          
+tcp     LISTEN    0         4096               0.0.0.0:4222             0.0.0.0:*                                          
+tcp     LISTEN    0         128                  [::1]:631                 [::]:*                                          
+tcp     LISTEN    0         4096                  [::]:8222                [::]:*                                          
+tcp     LISTEN    0         4096                  [::]:4222                [::]:* 
+```
+
+### watch connections
+
+```sh
+nc localhost 4222
+```
+
+```sh
+ubuntu@ubuntu-ideapad:~/go/github.com/seblkma/go-nats$ nc localhost 4222
+INFO {"server_id":"ND3JCLWB6NSGSSKHWQCKI5E3TWXWP3CCP43KJ4TCZ75ULK7CQ4ZY3FMC","server_name":"ND3JCLWB6NSGSSKHWQCKI5E3TWXWP3CCP43KJ4TCZ75ULK7CQ4ZY3FMC","version":"2.15.4","proto":1,"git_commit":"0045630","go":"go1.27.5","host":"0.0.0.0","port":4222,"headers":true,"auth_required":true,"max_payload":1048576,"client_id":5,"client_ip":"172.17.0.1","nonce":"SmA5Er1XJWXHyVQ","cluster":"my_cluster","api_lvl":5,"xkey":"XB2ATB7LO7VH72J3EEX7OWM46FKS6UKB6GDZZZOJTINY27XSSR7XKADH"} 
+-ERR 'Authentication Timeout'
+```
+
+### roundtrip ping test
+
+If server needs authorization, the ping test will fail:
+```sh
+nats rtt --connection-name pingtest
+16:47:06 Failed to compute rtt for nats://127.0.0.1:4222: nats: Authorization Violation
+nats://127.0.0.1:4222:
+
+   nats://127.0.0.1:4222: failed
+```
+
+When server is configured with Nkey:
+```sh
+nats rtt --connection-name pingtest --nkey user.nk
+nats://127.0.0.1:4222:
+
+   nats://127.0.0.1:4222: 539µs
+```
