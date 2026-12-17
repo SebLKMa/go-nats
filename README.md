@@ -204,3 +204,24 @@ Reply terminal (sleeps before reply):
 ```sh
 nats reply shipping.quote --queue carrier-c --command "sh -c 'sleep 10 && echo carrier-c'" --nkey user.nk
 ```
+
+#### Explanation
+When nats request (or nats req) uses --replies <count> and exits early or doesn't seem to wait for all replies, it's usually because --timeout controls the wait for the first reply, while --reply-timeout only applies between replies after the first one arrives—and as noted in the natscli issue #1593 discussion, the flag behavior is easy to misread. [1] (https://github.com/nats-io/natscli/issues/1593)
+
+Why it stops waiting early
+
+• First reply still uses --timeout: If no responder answers before --timeout expires (defaulting to 5s), the command exits/times out even if you set a huge --reply-timeout.
+• Subsequent replies use --reply-timeout: Once reply #1 arrives, the CLI waits up to --reply-timeout (defaulting to 300ms) for the next reply. If responders are staggered or slow, it gives up before reaching --replies <count>.
+• Fewer responders than requested: --replies N is an upper bound ("up to N replies"), not a hard barrier that blocks forever if only k < N services reply.
+• Queue groups vs. broadcast: If your responders subscribe with the same queue group, NATS only delivers the request to one member of that queue group, so you won't get multiple distinct responder replies. [1] (https://docs.nats.io/learn/core-nats/request-reply), [2] (https://stackoverflow.com/questions/52183599/nats-io-queue-synchronous-behavior), [3] (https://docs.nats.io/tutorials/request-reply), [4] (https://github.com/nats-io/natscli/issues/1593)
+
+What to try
+
+• Raise --timeout for slow initial replies:bash
+nats request my.subject "payload" --replies 3 --timeout 15s --reply-timeout 2s
+Use code with caution.
+• Collect until the window closes: Use --replies 0 to gather all replies until --timeout ends the call (see the NATS Request-Reply Guide).
+• Check responder count & queue names: Confirm multiple non-queued (or differently queued) subscribers are actually listening on the subject and replying to the request inbox.
+• Verify no-responder behavior in scripts: Check the reply output rather than relying solely on exit status when debugging missing replies (see the NATS Request-Reply Concepts Reference for client/CLI patterns). [1] (https://docs.nats.io/learn/resilient-clients/request-reply-resilience), [2] (https://docs.nats.io/concepts/request-reply), [3] (https://docs.nats.io/learn/core-nats/request-reply), [4] (https://stackoverflow.com/questions/52183599/nats-io-queue-synchronous-behavior), [5] (https://docs.nats.io/tutorials/request-reply)
+If you share your exact CLI command, how many replies you got, and whether responders use a queue group, I can pinpoint which timeout or subscription rule is cutting it short.
+
