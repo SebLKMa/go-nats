@@ -183,3 +183,24 @@ nats://127.0.0.1:4222:
 
    nats://127.0.0.1:4222: 539µs
 ```
+
+### Request/Reply Scatter-Gather - Example request waits for 20s max for 3 replies
+Request terminal:
+```sh
+nats request shipping.quote   '{"order_id":"ord_8w2k","customer":"acme-co","total_cents":4200,"ts":"2026-05-22T10:14:22Z"}' --replies=3 --reply-timeout=20s --nkey user.nkey
+```
+
+Reply terminal:
+```sh
+nats reply shipping.quote --queue carrier-a '{"carrier":"carrier-a","quote_cents":1500}' --nkey user.nk
+```
+
+Reply terminal:
+```sh
+nats reply shipping.quote --queue carrier-b '{"carrier":"carrier-b","quote_cents":1200}' --nkey user.nk
+```
+
+Reply terminal (sleeps before reply):
+```sh
+nats reply shipping.quote --queue carrier-c --command "sh -c 'sleep 10 && echo carrier-c'" --nkey user.nk
+```
