@@ -16,7 +16,7 @@ docker exec -it nats /bin/sh
 ### Subscriber Terminal
 ```sh
 nats sub hello.subject
-```
+```nat
 
 ```sh
 nats --server=127.0.0.1 sub gutentag.subject
@@ -37,6 +37,7 @@ nats --server=127.0.0.1 pub gutentag.subject "Gutag Tag!"
 
 nats.conf  
 ```json
+http_port: 8222
 authorization {
   users: [
     { user: order-svc, password: s3cr3t }
